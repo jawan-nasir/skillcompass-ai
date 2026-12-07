@@ -1,0 +1,30 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+credentials/
+secrets/
+*.pem
+*.key
+
+# Private student information
+private/
+data/
+uploads/
+
+# Local n8n data
+.n8n/
+n8n_data/
+
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+
+# Operating system and IDE files
+.DS_Store
+.idea/
+.vscode/
+
+# Logs
+*.log
