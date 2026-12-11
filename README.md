@@ -1,71 +1,61 @@
 # SkillCompass AI
+**Place-IL AI Quest 1 — The Skill Analyzer** | December 2026
 
-**Place-IL AI Quest 1 — The Skill Analyzer**
+SkillCompass AI is a personalized career intelligence automation for a computer science student targeting software engineering, AI/ML, backend and algorithms roles in Israel. It turns job descriptions into a prioritized learning roadmap instead of requiring the candidate to manually compare every vacancy with their CV.
 
-SkillCompass AI is a personalized career intelligence automation for a computer science student targeting software engineering, AI/ML, backend and algorithms roles in Israel. It turns job listings into a practical learning roadmap.
+![Final n8n workflow](docs/workflow.webp)
 
-## Workflow
+## Workflow architecture (14 nodes)
 
-| Stage | Implementation and rationale |
+### Stage 1 — Job collection
+- **Manual Trigger / Schedule Trigger:** supports on-demand execution and a configured weekly trigger at 09:00. The schedule is inactive in the export.
+- **HTTP Request:** retrieves up to 100 listings from the HireMeTech search endpoint.
+- **Filter and Normalize Jobs:** filters student/intern roles in Israel by technical title keywords and available description/requirements; removes exact normalized title-and-description duplicates and selects up to ten listings.
+
+### Stage 2 — Skill analysis and personalization
+- **AI Skill Extraction:** Google Gemini extracts required and preferred skills from Hebrew and English job text, evaluates relevance and estimates eligibility. Job text is treated as untrusted input.
+- **Skill Frequency Analyzer:** JavaScript retains jobs scored at least 70/100, counts each skill at most once per job and ranks by frequency. Demand percentage is frequency divided by relevant sample size, rounded to an integer.
+- **Candidate Profile:** structured CV-derived information about education, skills, projects and career preferences, including a five-hour weekly learning budget.
+- **AI Career Advisor:** Gemini compares market skills with the candidate profile, identifies three priority gaps and generates learning topics, resources, exercises, measurable objectives, a portfolio project and a weekly action plan.
+
+### Stage 3 — Tracking and reporting
+- **Prepare Notion Records:** converts priority gaps into database records.
+- **Get Existing Skills:** reads the existing Notion tracker.
+- **Prevent Duplicate Skills:** skips skill names already present (case-insensitive, trimmed), preserving existing learning statuses.
+- **Save Skills to Notion:** creates new skill records with demand, frequency, priority, status, estimated hours, resources and exercises.
+- **Generate Weekly Report:** formats market results, skill gaps, project and weekly task into HTML; escapes dynamic text.
+- **Send Weekly Report:** delivers the report through Gmail.
+
+## Technologies and rationale
+| Technology | Purpose |
 |---|---|
-| Collection | Manual trigger and HTTP Request retrieve up to 50 listings from the HireMeTech search endpoint. |
-| Filtering | JavaScript selects up to 10 student/intern listings in Israel with relevant title keywords and sufficient description content. |
-| Skill extraction | Gemini analyzes Hebrew and English descriptions, normalizes skills and estimates relevance and eligibility. |
-| Frequency analysis | JavaScript counts each required/preferred skill once per relevant listing (score >= 70), ranks skills and calculates sample percentages. |
-| Candidate profile | Edit Fields stores a structured CV-derived profile and a five-hour weekly learning budget. |
-| Career advisor | Gemini compares the profile and market sample, identifies three priority gaps, creates mini syllabi, suggests resources and a portfolio project, and generates a weekly task. |
-| Notion | JavaScript splits priority gaps into individual records; the Notion node creates Skill Tracker rows with frequency, demand, priority, status and learning details. |
-| Gmail | JavaScript generates an HTML report; Gmail delivers one personalized report per run. |
+| n8n | Visual orchestration, branching, execution and triggers |
+| Docker | Reproducible local hosting |
+| HireMeTech | Job-listing source used in the prototype |
+| Google Gemini (gemini-3-flash-preview) | Semantic extraction and personalized recommendations |
+| JavaScript | Deterministic filtering, counting, deduplication and HTML formatting |
+| Notion | Persistent learning tracker with editable progress status |
+| Gmail OAuth2 | Personalized HTML report delivery |
+| Git / GitHub | Version control and reproducibility |
 
-## Architecture
+## Demonstrated results — 10 December 2026
+The final manual execution analyzed six relevant listings, identified 22 distinct extracted skill labels and classified two positions as potentially eligible. Python appeared in 5/6 listings (83%), C++ in 4/6 (67%), and Object-Oriented Programming in 2/6 (33%, tied with several other skills). The Notion duplicate filter returned one new recommendation, Object-Oriented Design (OOD), and the user confirmed its insertion and receipt of the new email. These are prototype sample results, not market-wide estimates or verified hiring eligibility.
 
-```mermaid
-flowchart TD
- A[Manual Trigger] --> B[HireMeTech HTTP Request]
- B --> C[Filter and Normalize Jobs]
- C --> D[Gemini Skill Extraction]
- D --> E[Skill Frequency Analyzer]
- E --> F[Candidate Profile]
- F --> G[AI Career Advisor]
- G --> H[Prepare Notion Records]
- H --> I[Save Skills to Notion]
- G --> J[Generate Weekly Report]
- J --> K[Send Weekly Report]
-```
-
-## Tools
-
-- n8n (local Docker deployment): workflow orchestration.
-- Google Gemini: semantic extraction and personalized recommendations.
-- JavaScript: deterministic filtering, counting, transformation and report rendering.
-- Notion: persistent learning tracker.
-- Gmail: formatted report delivery.
+![Notion tracker — earlier successful test](docs/notion-tracker.webp)
+![Notion learning details — earlier successful test](docs/notion-details.webp)
+![Gmail report — earlier successful test](docs/email-report.png)
 
 ## Setup
+1. Run n8n locally (the project uses Docker and Asia/Jerusalem timezone).
+2. Import `workflows/skillcompass-ai.json` into n8n.
+3. Configure Gemini credentials in both AI nodes, Notion credentials in both Notion nodes, and Gmail OAuth2 credentials in the email node.
+4. Create a Notion data source with title **Skill**; numbers **Frequency**, **Demand**, **Estimated Hours**; select **Priority** (High/Medium/Low); status **Status** (To Learn/In Progress/Completed); rich text **Reason**, **Learning Topics**, **Practical Exercise**, **Learning Objective**; URL **Resource**; date **Last Updated**. Replace the placeholder data source ID in both Notion nodes.
+5. Edit Candidate Profile and the extraction prompt to reflect the intended candidate; replace the recipient email. Enable Return All in Get Existing Skills if needed to cover a larger tracker.
+6. Use the manual trigger for permitted retrieval and testing. Enable a recurring schedule only after confirming source permission and verifying the intended weekday, timezone and credential availability.
 
-1. Import `skillcompass-ai.json` into n8n.
-2. Assign your own Gemini, Notion and Gmail credentials to the respective nodes. The shared export intentionally excludes credential references and private destination identifiers.
-3. Replace `YOUR_NOTION_DATA_SOURCE_ID` in the Notion node with your own data source ID and `your-email@example.com` with your recipient address. Create matching properties (Skill as title; Frequency, Demand and Estimated Hours as numbers; Priority as select; Status as status; Reason, Learning Topics, Practical Exercise and Learning Objective as text; Resource as URL; Last Updated as date). Configure High/Medium/Low and To Learn/In Progress/Completed options.
-4. Update Candidate Profile with your own CV-derived skills. Share only necessary professional information with the AI service.
-5. Use authorized job data. The HireMeTech endpoint was tested manually; permission for recurring automated access has not been verified. Keep the workflow inactive until authorized. A permitted manual collection input is an alternative.
-6. Run manually to test. Check Notion and Gmail outputs. No test data is pinned in this export.
-
-## Demonstrated results (10 December 2026)
-
-The email delivery test analyzed four relevant listings, identified 21 skills and classified one listing as potentially eligible. Python appeared in 4/4, C++ in 3/4 and Deep Learning in 2/4. The report contained a five-hour weekly plan, three priority gaps and a portfolio project. Notion record creation and Gmail delivery were tested successfully, although pinned Notion test data means a fresh end-to-end run has not yet been verified.
-
-## Current limitations
-
-- The demonstrated sample is below the target of 5–10 distinct relevant jobs and includes two potential duplicates. Percentages describe the sample, not the wider market.
-- The workflow currently uses a manual trigger; weekly scheduling is not enabled.
-- Notion uses Create, not upsert: repeated runs can create duplicate rows. Existing progress preservation is not implemented.
-- Eligibility, learning recommendations and resource links are AI-generated and require human verification. Gemini availability can affect execution.
-- The sanitized export has not been re-imported or executed; reconnect credentials and configure destinations before use.
-
-## Deliverables
-
-- Workflow JSON export
-- Workflow canvas screenshot
-- Notion tracker screenshot
-- Gmail report screenshot
-- This workflow explanation
+## Limitations and responsible use
+- Automated access permission for the HireMeTech endpoint is not confirmed; the weekly trigger remains inactive. The export stores a weekly 09:00 setting but does not explicitly store the weekday. Local n8n must be running for scheduled execution.
+- Six listings were analyzed, including two similar deep-learning postings that may be near-duplicates. Exact duplicates are filtered, but near-duplicates can bias counts. Some source listings lack usable descriptions, and the sample may vary.
+- Eligibility and skill extraction are AI estimates, not definitive assessments. Some extracted labels may be nontechnical, and generated resource links and learning time estimates require review.
+- Existing Notion records are skipped rather than refreshed; the duplicate check is based on exact normalized names among retrieved pages. Synonyms and concurrent executions are not fully handled.
+- The shared JSON removes credential references, private destination IDs, email and selected personal profile details. It has not been re-imported or executed after sanitization; the original workflow was tested. Screenshots of outputs are from earlier successful component tests; the workflow image is the final architecture.

@@ -6,8 +6,8 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        96,
-        -288
+        64,
+        -304
       ],
       "id": "6dc94bd3-858f-4d98-86c2-68436281bd5e",
       "name": "When clicking ‘Execute workflow’"
@@ -24,7 +24,7 @@
             },
             {
               "name": "size",
-              "value": "50"
+              "value": "100"
             },
             {
               "name": "job_level",
@@ -54,20 +54,20 @@
       "typeVersion": 4.5,
       "position": [
         336,
-        -288
+        -304
       ],
       "id": "18ec663f-fc21-4750-8fb6-1bee1f8399d5",
       "name": "HTTP Request"
     },
     {
       "parameters": {
-        "jsCode": "const jobs = $input.first().json.jobs || [];\n\nconst keywords = [\n  // Software engineering\n  \"software\",\n  \"developer\",\n  \"development\",\n  \"programming\",\n  \"backend\",\n  \"back-end\",\n  \"back end\",\n  \"full stack\",\n  \"fullstack\",\n\n  // AI and machine learning\n  \"artificial intelligence\",\n  \"machine learning\",\n  \"deep learning\",\n  \"ai \",\n  \"ml \",\n  \"computer vision\",\n  \"nlp\",\n  \"data science\",\n  \"llm\",\n\n  // Algorithms and computer science\n  \"algorithm\",\n  \"computer science\",\n  \"research\",\n  \"r&d\",\n  \"simulation\",\n  \"embedded\",\n  \"automation\",\n\n  // Hebrew job titles\n  \"תוכנה\",\n  \"פיתוח\",\n  \"מפתח\",\n  \"תכנות\",\n  \"מדעי המחשב\",\n  'מדמ\"ח',\n  \"אלגוריתמ\",\n  \"בינה מלאכותית\",\n  \"למידת מכונה\",\n  \"מחקר\",\n  \"סימולצי\",\n  \"אוטומציה\"\n];\n\nconst filtered = jobs.filter(job => {\n  const title = (job.title || \"\").toLowerCase();\n\n  const isStudent =\n    job.ai_level === \"student\" ||\n    job.job_level === \"Student / Intern\";\n\n  const isRelevant = keywords.some(\n    keyword => title.includes(keyword)\n  );\n\n  const isIsrael =\n    job.location?.country === \"Israel\";\n\n  const hasContent =\n    (job.description || \"\").length > 100 ||\n    (job.requirements || \"\").length > 50;\n\n  return isStudent && isRelevant &&\n         isIsrael && hasContent;\n});\n\nconst selected = filtered.slice(0, 10).map(job => ({\n  job_id: job.id,\n  title: job.title,\n  company: job.company_name || \"Not disclosed\",\n  location: job.location?.city,\n  description: job.description || \"\",\n  requirements: job.requirements || \"\",\n  skills: job.skills_required || [],\n  url: job.job_url,\n  source: \"HireMeTech\"\n}));\n\nreturn [{\n  json: {\n    fetched_count: jobs.length,\n    selected_count: selected.length,\n    jobs: selected\n  }\n}];"
+        "jsCode": "const jobs = $input.first().json.jobs || [];\n\nconst keywords = [\n  // Software engineering\n  \"software\",\n  \"developer\",\n  \"development\",\n  \"programming\",\n  \"backend\",\n  \"back-end\",\n  \"back end\",\n  \"full stack\",\n  \"fullstack\",\n\n  // AI and machine learning\n  \"artificial intelligence\",\n  \"machine learning\",\n  \"deep learning\",\n  \"ai \",\n  \"ml \",\n  \"computer vision\",\n  \"nlp\",\n  \"data science\",\n  \"llm\",\n\n  // Algorithms and computer science\n  \"algorithm\",\n  \"computer science\",\n  \"research\",\n  \"r&d\",\n  \"simulation\",\n  \"embedded\",\n  \"automation\",\n\n  // Hebrew job titles\n  \"תוכנה\",\n  \"פיתוח\",\n  \"מפתח\",\n  \"תכנות\",\n  \"מדעי המחשב\",\n  'מדמ\"ח',\n  \"אלגוריתמ\",\n  \"בינה מלאכותית\",\n  \"למידת מכונה\",\n  \"מחקר\",\n  \"סימולצי\",\n  \"אוטומציה\"\n];\n\nconst filtered = jobs.filter(job => {\n  const title = (job.title || \"\").toLowerCase();\n\n  const isStudent =\n    job.ai_level === \"student\" ||\n    job.job_level === \"Student / Intern\";\n\n  const isRelevant = keywords.some(\n    keyword => title.includes(keyword)\n  );\n\n  const isIsrael =\n    job.location?.country === \"Israel\";\n\n  const hasContent =\n    (job.description || \"\").length > 100 ||\n    (job.requirements || \"\").length > 50;\n\n  return isStudent && isRelevant &&\n         isIsrael && hasContent;\n});\n\nconst seen = new Set();\n\nconst uniqueJobs = filtered.filter(job => {\n  const key = (job.title || \"\").trim().toLowerCase()\n    + \"|\" +\n    (job.description || \"\").replace(/\\s+/g, \" \").trim().toLowerCase();\n\n  if (seen.has(key)) return false;\n\n  seen.add(key);\n  return true;\n});\n\nconst selected = uniqueJobs.slice(0, 10).map(job => ({\n  job_id: job.id,\n  title: job.title,\n  company: job.company_name || \"Not disclosed\",\n  location: job.location?.city,\n  description: job.description || \"\",\n  requirements: job.requirements || \"\",\n  skills: job.skills_required || [],\n  url: job.job_url,\n  source: \"HireMeTech\"\n}));\n\nreturn [{\n  json: {\n    fetched_count: jobs.length,\n    selected_count: selected.length,\n    jobs: selected\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        576,
-        -288
+        560,
+        -304
       ],
       "id": "ba96a8b1-6c88-46c6-b5f4-4a42a61a8ef7",
       "name": "Filter and Normalize Jobs"
@@ -93,8 +93,8 @@
       "type": "@n8n/n8n-nodes-langchain.googleGemini",
       "typeVersion": 1.2,
       "position": [
-        784,
-        -288
+        768,
+        -304
       ],
       "id": "5840a384-800c-41a9-9f3d-2b5e8d62adb3",
       "name": "AI Skill Extraction"
@@ -106,8 +106,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        80,
-        -64
+        1072,
+        -304
       ],
       "id": "e56db884-52ab-4a07-9835-482afeae7a39",
       "name": "Skill Frequency Analyzer"
@@ -115,15 +115,15 @@
     {
       "parameters": {
         "mode": "raw",
-        "jsonOutput": "{\n  \"candidate_profile\": {\n    \"education\": {\n      \"degree\": \"B.Sc. Computer Science\",\n      \"academic_year\": \"Final year\",\n      \"expected_graduation\": 2027\n    },\n    \"career_preferences\": {\n      \"country\": \"Israel\",\n      \"target_roles\": [\n        \"Software Engineering\",\n        \"AI and Machine Learning\",\n        \"Backend Development\",\n        \"Algorithms Engineering\"\n      ],\n      \"job_levels\": [\n        \"Student\",\n        \"Internship\"\n      ],\n      \"weekly_learning_hours\": 5\n    },\n    \"technical_skills\": {\n      \"programming\": [\n        \"Python\",\n        \"Java\",\n        \"C\",\n        \"JavaScript\",\n        \"SQL\",\n        \"HTML\",\n        \"CSS\"\n      ],\n      \"ai_and_nlp\": [\n        \"Statistical Language Modeling\",\n        \"N-gram Models\",\n        \"Prompt Engineering\"\n      ],\n      \"backend_and_databases\": [\n        \"Spring Boot\",\n        \"FastAPI\",\n        \"REST APIs\",\n        \"SQLAlchemy\",\n        \"PostgreSQL\",\n        \"CRUD\",\n        \"JWT Authentication\",\n        \"Password Hashing\",\n        \"Role-Based Authorization\"\n      ],\n      \"tools\": [\n        \"Linux\",\n        \"Git\",\n        \"GitHub\",\n        \"IntelliJ IDEA\",\n        \"VS Code\",\n        \"Matplotlib\"\n      ],\n      \"foundations\": [\n        \"Algorithms\",\n        \"Data Structures\",\n        \"Linear Algebra\",\n        \"Probability\",\n        \"Statistics\",\n        \"Discrete Mathematics\"\n      ]\n    },\n    \"coursework\": [\n      \"Advanced Topics in AI\",\n      \"Natural Language Processing\",\n      \"Algorithms\",\n      \"Data Structures\",\n      \"Operating Systems\",\n      \"Database Systems\",\n      \"Computer Networks\"\n    ],\n    \"projects\": [\n      {\n        \"name\": \"Statistical Language Modeling and NLP\",\n        \"status\": \"Completed\",\n        \"skills\": [\n          \"Python\",\n          \"Matplotlib\",\n          \"Bigram Models\",\n          \"4-gram Models\",\n          \"Laplace Smoothing\",\n          \"Unknown Word Handling\",\n          \"Corpus Processing\",\n          \"Zipf's Law\",\n          \"Heaps' Law\"\n        ]\n      },\n      {\n        \"name\": \"REST API and Task Management System\",\n        \"status\": \"Completed\",\n        \"skills\": [\n          \"Python\",\n          \"FastAPI\",\n          \"PostgreSQL\",\n          \"JWT\",\n          \"CRUD\",\n          \"Role-Based Authorization\"\n        ]\n      }\n    ],\n    \"work_experience\": [],\n    \"professional_development\": []\n  }\n}",
+        "jsonOutput": "{\n  \"candidate_profile\": {\n    \"education\": {\n      \"degree\": \"B.Sc. Computer Science\",\n      \"academic_year\": \"Final year\",\n      \"expected_graduation\": 2027\n    },\n    \"career_preferences\": {\n      \"country\": \"Israel\",\n      \"target_roles\": [\n        \"Software Engineering\",\n        \"AI and Machine Learning\",\n        \"Backend Development\",\n        \"Algorithms Engineering\"\n      ],\n      \"job_levels\": [\n        \"Student\",\n        \"Internship\"\n      ],\n      \"weekly_learning_hours\": 5\n    },\n    \"technical_skills\": {\n      \"programming\": [\n        \"Python\",\n        \"Java\",\n        \"C\",\n        \"JavaScript\",\n        \"SQL\",\n        \"HTML\",\n        \"CSS\"\n      ],\n      \"ai_and_nlp\": [\n        \"Statistical Language Modeling\",\n        \"N-gram Models\",\n        \"Prompt Engineering\"\n      ],\n      \"backend_and_databases\": [\n        \"Spring Boot\",\n        \"FastAPI\",\n        \"REST APIs\",\n        \"SQLAlchemy\",\n        \"PostgreSQL\",\n        \"CRUD\",\n        \"JWT Authentication\",\n        \"Password Hashing\",\n        \"Role-Based Authorization\"\n      ],\n      \"tools\": [\n        \"Linux\",\n        \"Git\",\n        \"GitHub\",\n        \"IntelliJ IDEA\",\n        \"VS Code\",\n        \"Matplotlib\"\n      ],\n      \"foundations\": [\n        \"Algorithms\",\n        \"Data Structures\",\n        \"Linear Algebra\",\n        \"Probability\",\n        \"Statistics\",\n        \"Discrete Mathematics\"\n      ]\n    },\n    \"coursework\": [\n      \"Advanced Topics in AI\",\n      \"Natural Language Processing\",\n      \"Algorithms\",\n      \"Data Structures\",\n      \"Operating Systems\",\n      \"Database Systems\",\n      \"Computer Networks\"\n    ],\n    \"projects\": [\n      {\n        \"name\": \"Statistical Language Modeling and NLP\",\n        \"status\": \"Completed\",\n        \"skills\": [\n          \"Python\",\n          \"Matplotlib\",\n          \"Bigram Models\",\n          \"4-gram Models\",\n          \"Laplace Smoothing\",\n          \"Unknown Word Handling\",\n          \"Corpus Processing\",\n          \"Zipf's Law\",\n          \"Heaps' Law\"\n        ]\n      },\n      {\n        \"name\": \"Educational visualization project\",\n        \"status\": \"In Progress\",\n        \"planned_components\": [\n          \"AI Scene Planning\",\n          \"Intelligent Motion Planning\",\n          \"Temporal Synchronization\",\n          \"Computer Vision Quality Assessment\"\n        ]\n      },\n      {\n        \"name\": \"REST API and Task Management System\",\n        \"status\": \"Completed\",\n        \"skills\": [\n          \"Python\",\n          \"FastAPI\",\n          \"PostgreSQL\",\n          \"JWT\",\n          \"CRUD\",\n          \"Role-Based Authorization\"\n        ]\n      }\n    ]\n  }\n}",
         "includeOtherFields": true,
         "options": {}
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        320,
-        -64
+        1248,
+        -304
       ],
       "id": "2c30ad24-a789-49e3-b084-4794ce4bdf81",
       "name": "Candidate Profile"
@@ -149,7 +149,7 @@
       "type": "@n8n/n8n-nodes-langchain.googleGemini",
       "typeVersion": 1.2,
       "position": [
-        544,
+        64,
         -64
       ],
       "id": "9693ad4c-4e8f-4629-a797-9f93f2c1f2b7",
@@ -164,7 +164,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        864,
+        432,
         -64
       ],
       "id": "1b9184a7-7a84-4d65-aab8-b98588a49808",
@@ -175,7 +175,7 @@
         "resource": "databasePage",
         "dataSourceId": {
           "__rl": true,
-          "value": "YOUR_NOTION_DATA_SOURCE_ID",
+          "value": "REPLACE_WITH_NOTION_DATA_SOURCE_ID",
           "mode": "id"
         },
         "title": "={{ $json.skill }}",
@@ -232,7 +232,7 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        1088,
+        1104,
         -64
       ],
       "id": "3ec558c5-2f7e-4201-b219-21decc1d91f7",
@@ -245,15 +245,15 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
-        128
+        432,
+        144
       ],
       "id": "2adb6ed2-8591-42e7-a5be-342b513ba8ef",
       "name": "Generate Weekly Report"
     },
     {
       "parameters": {
-        "sendTo": "your-email@example.com",
+        "sendTo": "recipient@example.com",
         "subject": "={{ $json.subject }}",
         "message": "={{ $json.email_html }}",
         "options": {}
@@ -261,11 +261,67 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        1104,
-        128
+        672,
+        144
       ],
       "id": "fb1784af-7aaf-42e3-a9f7-8d24f0e1d335",
       "name": "Send Weekly Report"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        64,
+        -480
+      ],
+      "id": "4ca71a8d-b25f-422b-b085-7d8a10d8742b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_NOTION_DATA_SOURCE_ID",
+          "mode": "id"
+        },
+        "simple": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        656,
+        -64
+      ],
+      "id": "e1fed45a-9b68-4929-9350-bca85fbb9fab",
+      "name": "Get Existing Skills",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const normalize = name => name.trim().toLowerCase();\n\nconst existing = new Set(\n  $input.all()\n    .map(item =>\n      item.json.properties?.Skill?.title\n        ?.map(t => t.plain_text)\n        .join(\"\") || \"\"\n    )\n    .filter(Boolean)\n    .map(normalize)\n);\n\nconst newSkills = $(\"Prepare Notion Records\").all();\n\nreturn newSkills.filter(item => {\n  const key = normalize(item.json.skill);\n\n  if (existing.has(key)) return false;\n\n  existing.add(key);\n  return true;\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -64
+      ],
+      "id": "2a7079da-1b9f-456b-8196-10a70926de37",
+      "name": "Prevent Duplicate Skills"
     }
   ],
   "pinData": {},
@@ -356,7 +412,7 @@
       "main": [
         [
           {
-            "node": "Save Skills to Notion",
+            "node": "Get Existing Skills",
             "type": "main",
             "index": 0
           }
@@ -368,6 +424,39 @@
         [
           {
             "node": "Send Weekly Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Existing Skills": {
+      "main": [
+        [
+          {
+            "node": "Prevent Duplicate Skills",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prevent Duplicate Skills": {
+      "main": [
+        [
+          {
+            "node": "Save Skills to Notion",
             "type": "main",
             "index": 0
           }
